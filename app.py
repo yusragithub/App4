@@ -13,7 +13,7 @@ def init_db():
     "username TEXT PRIMARY KEY," \
     "password TEXT)")
 
-    conn.comit()
+    conn.commit()
     conn.close()
 
 @app.route('/')
@@ -48,10 +48,10 @@ def signup_user():
     username = request.form['username']
     password = request.form['password']
 
-    conn = sqlite3.connect('isers.db')
+    conn = sqlite3.connect('users.db')
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM user WHERE username=?')
-    if cursor.fetchnoe():
+    cursor.execute('SELECT * FROM users WHERE username=?', (username,))
+    if cursor.fetchone():
         flash('User already exists')
         conn.close()
         return redirect(url_for('signup'))
