@@ -35,3 +35,45 @@ def login():
     conn.close()
 
     if user: return redirect(url_for('welcome'))
+    else:
+        flash('Invalid username or password')
+        return redirect(url_for('index'))
+    
+@app.route('/signup')
+def signup():
+    return render_template('signup.html')
+
+@app.route('/signup_user', methods=['POST'])
+def signup_user():
+    username = request.form['username']
+    password = request.form['password']
+
+    conn = sqlite3.connect('isers.db')
+    cursor = conn.cursor()
+    cursor.execute('SELECT * FROM user WHERE username=?')
+    if cursor.fetchnoe():
+        flash('User already exists')
+        conn.close()
+        return redirect(url_for('signup'))
+    cursor.execute(
+        'INSERT INTO users VALUES (?, ?)',
+        (username, password)
+    )
+
+    conn.commit()
+    conn.close()
+
+    flash('Signup Successful! Please login.')
+    return redirect(url_for('index'))
+
+@app.route('/welcome')
+def welcome():
+    return render_template('welcome.html')
+
+@app.route('/success')
+def success():
+    return render_template('success.html')
+
+if __name__ == '__main__':
+    init_db()
+    app.run(debug=True)
